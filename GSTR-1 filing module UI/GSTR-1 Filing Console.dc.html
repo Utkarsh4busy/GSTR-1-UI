@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#F4F5F8;color:#1A1D29;-webkit-font-smoothing:antialiased}
+  input,button{font-family:inherit}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes barFill{from{width:6%}to{width:72%}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column">
+
+  <!-- Top nav -->
+  <div style="display:flex;align-items:center;justify-content:space-between;height:62px;padding:0 28px;background:#fff;border-bottom:1px solid #E8EAF0;position:sticky;top:0;z-index:20">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:30px;height:30px;border-radius:8px;background:#6359E9;display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" fill="#fff"/><rect x="9" y="2" width="5" height="5" rx="1" fill="#fff" opacity=".6"/><rect x="2" y="9" width="5" height="5" rx="1" fill="#fff" opacity=".6"/><rect x="9" y="9" width="5" height="5" rx="1" fill="#fff"/></svg>
+        </div>
+        <span style="font-weight:800;font-size:18px;letter-spacing:-.4px;color:#1A1D29">Busy</span>
+      </div>
+      <div style="width:1px;height:22px;background:#E8EAF0"></div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:13.5px;color:#5A6072;font-weight:600">
+        <span>Returns</span>
+        <span style="color:#C3C7D2">/</span>
+        <span style="color:#1A1D29">GSTR-1 Filing</span>
+      </div>
+    </div>
+    <div style="width:33px;height:33px;border-radius:50%;background:#EAE8FC;color:#6359E9;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">RS</div>
+  </div>
+
+  <!-- Company strip -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:22px 28px 18px;background:#fff;border-bottom:1px solid #E8EAF0">
+    <div style="display:flex;align-items:center;gap:18px">
+      <div style="width:50px;height:50px;border-radius:12px;background:#EAE8FC;color:#6359E9;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px">{{ companyInitials }}</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h1 style="font-size:21px;font-weight:800;letter-spacing:-.4px">{{ companyName }}</h1>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:#5A6072;background:#F4F5F8;border:1px solid #E8EAF0;border-radius:6px;padding:3px 8px">{{ gstin }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:#8A90A2;font-weight:500;flex-wrap:wrap">
+          <span>GSTR-1 · <span style="color:#5A6072;font-weight:600">{{ periodLabel }}</span></span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:{{ statusBg }};border:1px solid {{ statusBorder }}">
+      <span style="width:8px;height:8px;border-radius:50%;background:{{ statusDot }};animation:{{ statusAnim }}"></span>
+      <span style="font-size:13px;font-weight:700;color:{{ statusFg }}">{{ statusLabel }}</span>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div style="display:grid;grid-template-columns:288px 1fr;gap:24px;padding:24px 28px 56px;align-items:start;max-width:1300px;width:100%;margin:0 auto">
+
+    <!-- Left rail -->
+    <div style="display:flex;flex-direction:column;gap:16px;position:sticky;top:86px">
+
+      <!-- Pipeline stepper -->
+      <div style="background:#fff;border:1px solid #E8EAF0;border-radius:14px;padding:18px 18px 8px">
+        <div style="font-size:11px;font-weight:700;color:#8A90A2;text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px">Filing pipeline</div>
+        <sc-for list="{{ stages }}" as="st" hint-placeholder-count="7">
+          <div style="display:grid;grid-template-columns:24px 1fr;gap:12px">
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <div style="width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:{{ st.dotBg }};border:2px solid {{ st.dotBorder }};color:{{ st.tickColor }};font-size:10px;font-weight:800;line-height:1">{{ st.glyph }}</div>
+              <div style="width:2px;flex:1;min-height:16px;background:{{ st.lineColor }};margin:3px 0"></div>
+            </div>
+            <div style="padding-bottom:16px">
+              <div style="font-size:13px;font-weight:700;color:{{ st.labelColor }};line-height:1.2">{{ st.label }}</div>
+              <div style="font-size:11.5px;font-weight:600;color:{{ st.subColor }};margin-top:3px">{{ st.sub }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- Voucher summary -->
+      <div style="background:#fff;border:1px solid #E8EAF0;border-radius:14px;padding:18px">
+        <div style="font-size:11px;font-weight:700;color:#8A90A2;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">Voucher summary</div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0">
+            <span style="font-size:13px;color:#5A6072;font-weight:600">Total invoices</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:#1A1D29">{{ totalVchs }}</span>
+          </div>
+          <div style="height:1px;background:#F0F1F5"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0">
+            <span style="display:flex;align-items:center;gap:7px;font-size:13px;color:#5A6072;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#1F8A5B;flex:none"></span>Validated</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:#1F8A5B">{{ validVchs }}</span>
+          </div>
+          <div style="height:1px;background:#F0F1F5"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0">
+            <span style="display:flex;align-items:center;gap:7px;font-size:13px;color:#5A6072;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#D98324;flex:none"></span>Need fixing</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:#D98324">{{ invalidVchs }}</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid #F0F1F5;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#8A90A2;font-weight:600">Taxable value</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#1A1D29">{{ taxableValue }}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#8A90A2;font-weight:600">Total tax</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#1A1D29">{{ totalTax }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right content panel -->
+    <div>
+
+      <!-- === ERRORS STATE === -->
+      <sc-if value="{{ isErrors }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+          <div>
+            <h2 style="font-size:19px;font-weight:800;letter-spacing:-.3px">Resolve validation errors</h2>
+            <p style="font-size:13.5px;color:#8A90A2;font-weight:500;margin-top:5px">{{ invalidVchs }} of {{ totalVchs }} invoices must be corrected before this return can be filed.</p>
+          </div>
+          <div style="display:flex;background:#EDEEF2;border-radius:9px;padding:3px;flex:none">
+            <button onClick="{{ onFilterUnresolved }}" style="border:none;cursor:pointer;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:7px;background:{{ filterUnresolvedBg }};color:{{ filterUnresolvedFg }};box-shadow:{{ filterUnresolvedShadow }}">Unresolved</button>
+            <button onClick="{{ onFilterAll }}" style="border:none;cursor:pointer;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:7px;background:{{ filterAllBg }};color:{{ filterAllFg }};box-shadow:{{ filterAllShadow }}">All</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:13px;background:#FCF4E6;border:1px solid #F3E1BE;border-radius:12px;padding:15px 17px;margin-bottom:18px">
+          <div style="width:26px;height:26px;border-radius:50%;background:#F4D58D;color:#9A5B12;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none;line-height:1">!</div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700;color:#7A4C0E">{{ remainingMsg }}</div>
+            <div style="font-size:12.5px;color:#9A6B27;font-weight:500;margin-top:3px">Correct the fields below for each invoice, then click Re-validate to continue.</div>
+          </div>
+        </div>
+
+        <!-- Invoice accordion list -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ invoiceRows }}" as="inv" hint-placeholder-count="3">
+            <div style="background:#fff;border:1.5px solid {{ inv.cardBorder }};border-radius:14px;overflow:hidden;transition:border-color .15s">
+
+              <!-- Card header — toggle -->
+              <div onClick="{{ inv.onToggle }}" style="display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none">
+                <div style="width:34px;height:34px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:{{ inv.iconBg }};color:{{ inv.iconFg }}">{{ inv.typeGlyph }}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:#1A1D29;white-space:nowrap">{{ inv.vch_no }}</span>
+                    <span style="font-size:11px;font-weight:700;color:{{ inv.tagFg }};background:{{ inv.tagBg }};border-radius:5px;padding:2px 7px;white-space:nowrap">{{ inv.typeLabel }}</span>
+                  </div>
+                  <div style="font-size:12.5px;color:#8A90A2;font-weight:500;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ inv.party_name }} · {{ inv.vch_date }}</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none">
+                  <span style="font-size:11.5px;font-weight:700;color:{{ inv.statusFg }};background:{{ inv.statusBg }};border-radius:6px;padding:3px 9px;display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:{{ inv.statusDot }};flex:none"></span>{{ inv.statusText }}</span>
+                </div>
+                <span style="font-size:20px;color:#C3C7D2;font-weight:400;transform:{{ inv.chevronRotate }};transition:transform .15s;flex:none;line-height:1;margin-left:4px">›</span>
+              </div>
+
+              <!-- Expanded body — clicks do NOT bubble to header -->
+              <sc-if value="{{ inv.isExpanded }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ inv.onBodyClick }}" style="border-top:1px solid #F0F1F5;background:#FAFBFD;padding:6px 18px 18px">
+                <sc-for list="{{ inv.errs }}" as="err" hint-placeholder-count="1">
+                  <div style="padding:16px 0;border-bottom:1px solid #F0F1F5">
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap">
+                      <span style="font-size:11px;font-weight:700;color:#B23A3A;background:#FBEAEA;border:1px solid #F2D2D2;border-radius:5px;padding:3px 8px;white-space:nowrap">{{ err.error_code }}</span>
+                      <span style="font-size:13px;font-weight:600;color:#1A1D29">{{ err.err_msg }}</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:12px">
+                      <sc-for list="{{ err.fields }}" as="f" hint-placeholder-count="1">
+                        <div style="display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:center">
+                          <div>
+                            <div style="font-size:13px;font-weight:600;color:#3A3F4F">{{ f.display_name }}</div>
+                          </div>
+                          <div style="display:flex;align-items:center;gap:10px">
+                            <input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}" style="flex:1;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:#1A1D29;background:#fff;border:1.5px solid {{ f.inputBorder }};border-radius:9px;padding:9px 12px;outline:none;min-width:0" style-focus="border-color:#6359E9;box-shadow:0 0 0 3px rgba(99,89,233,.08)">
+                            <span style="font-size:11.5px;font-weight:600;color:{{ f.hintColor }};white-space:nowrap;min-width:80px;text-align:right">{{ f.hintText }}</span>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+                <div style="display:flex;justify-content:flex-end;padding-top:14px">
+                  <button onClick="{{ inv.onMarkFixed }}" style="border:none;cursor:pointer;font-size:13px;font-weight:700;color:{{ inv.fixBtnFg }};background:{{ inv.fixBtnBg }};border-radius:9px;padding:9px 20px;transition:opacity .1s">{{ inv.fixBtnLabel }}</button>
+                </div>
+              </div>
+              </sc-if>
+
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- Sticky footer CTA -->
+        <div style="position:sticky;bottom:18px;margin-top:20px;background:#fff;border:1px solid #E8EAF0;border-radius:14px;box-shadow:0 8px 32px rgba(26,29,41,.10);padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:13px">
+            <div style="width:100px;height:7px;border-radius:4px;background:#EDEEF2;overflow:hidden">
+              <div style="height:100%;width:{{ fixedPct }};background:#6359E9;border-radius:4px;transition:width .3s"></div>
+            </div>
+            <span style="font-size:13px;font-weight:700;color:#3A3F4F;white-space:nowrap">{{ fixedCount }} of {{ invalidVchs }} fixed</span>
+          </div>
+          <button onClick="{{ onRevalidate }}" style="border:none;cursor:pointer;font-size:13.5px;font-weight:700;color:#fff;background:{{ revalidateBg }};border-radius:10px;padding:11px 24px;transition:background .15s;white-space:nowrap">Re-validate &amp; continue →</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- === SESSION OTP === -->
+      <sc-if value="{{ isSessionOtp }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #E8EAF0;border-radius:16px;padding:40px;max-width:520px">
+        <div style="width:52px;height:52px;border-radius:14px;background:#EAE8FC;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="#6359E9" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#6359E9" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h2 style="font-size:21px;font-weight:800;letter-spacing:-.3px">Verify GST portal session</h2>
+        <p style="font-size:14px;color:#5A6072;font-weight:500;line-height:1.6;margin-top:10px">An OTP has been sent to the mobile &amp; email registered on the GST portal for <span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;color:#1A1D29;background:#F4F5F8;border-radius:5px;padding:2px 7px">{{ gstin }}</span>. Enter it below to authenticate this filing session.</p>
+        <div style="margin:28px 0 10px">
+          <label style="font-size:11.5px;font-weight:700;color:#8A90A2;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:10px">One-time password</label>
+          <input value="{{ sessionOtp }}" onChange="{{ onSessionOtpInput }}" maxlength="6" inputmode="numeric" placeholder="· · · · · ·" style="display:block;width:100%;font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;letter-spacing:16px;text-align:center;color:#1A1D29;background:#FBFBFD;border:1.5px solid #E0E2EA;border-radius:12px;padding:15px;outline:none" style-focus="border-color:#6359E9;box-shadow:0 0 0 3px rgba(99,89,233,.08)">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px">
+          <button style="border:none;background:none;cursor:pointer;font-size:13px;font-weight:700;color:#6359E9;padding:0">Resend OTP</button>
+          <span style="font-size:12px;color:#A7ACBA;font-weight:500">Expires in 10 min</span>
+        </div>
+        <button onClick="{{ onSubmitSessionOtp }}" style="width:100%;margin-top:22px;border:none;cursor:pointer;font-size:14.5px;font-weight:700;color:#fff;background:#6359E9;border-radius:11px;padding:14px;box-shadow:0 2px 8px rgba(99,89,233,.3)">Verify &amp; resume filing</button>
+      </div>
+      </sc-if>
+
+      <!-- === PROCESSING === -->
+      <sc-if value="{{ isProcessing }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #E8EAF0;border-radius:16px;padding:52px 40px;max-width:520px;text-align:center">
+        <div style="width:54px;height:54px;border-radius:50%;border:4px solid #EAE8FC;border-top-color:#6359E9;margin:0 auto 24px;animation:spin .8s linear infinite"></div>
+        <h2 style="font-size:20px;font-weight:800;letter-spacing:-.3px">Filing in progress</h2>
+        <p style="font-size:14px;color:#5A6072;font-weight:500;margin-top:10px;line-height:1.6">Generating the return JSON and reconciling data with the GST portal. This runs automatically — you'll be prompted only when an action is needed.</p>
+        <div style="height:8px;border-radius:5px;background:#EDEEF2;overflow:hidden;margin:30px 0 12px">
+          <div style="height:100%;background:#6359E9;border-radius:5px;animation:barFill 2.4s ease-out forwards"></div>
+        </div>
+        <div style="font-size:12.5px;font-weight:600;color:#A7ACBA">Please wait, this usually takes a few seconds…</div>
+      </div>
+      </sc-if>
+
+      <!-- === VERIFY & FILE OTP === -->
+      <sc-if value="{{ isVerifyOtp }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #E8EAF0;border-radius:16px;padding:40px;max-width:520px">
+        <div style="width:52px;height:52px;border-radius:14px;background:#E7F4EE;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="#1F8A5B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2 style="font-size:21px;font-weight:800;letter-spacing:-.3px">Authorise &amp; file GSTR-1</h2>
+        <p style="font-size:14px;color:#5A6072;font-weight:500;line-height:1.6;margin-top:10px">Return data is reconciled and ready. Enter the OTP sent by the GST portal to digitally sign and submit <span style="font-weight:700;color:#1A1D29">GSTR-1 for {{ periodLabel }}</span>.</p>
+        <div style="display:flex;gap:10px;margin:24px 0 8px;padding:15px 16px;background:#F8F9FB;border-radius:11px">
+          <div style="flex:1">
+            <div style="font-size:11px;color:#8A90A2;font-weight:600;margin-bottom:4px">Invoices</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600">{{ totalVchs }}</div>
+          </div>
+          <div style="width:1px;background:#E8EAF0"></div>
+          <div style="flex:1;padding-left:14px">
+            <div style="font-size:11px;color:#8A90A2;font-weight:600;margin-bottom:4px">Taxable value</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600">{{ taxableValue }}</div>
+          </div>
+          <div style="width:1px;background:#E8EAF0"></div>
+          <div style="flex:1;padding-left:14px">
+            <div style="font-size:11px;color:#8A90A2;font-weight:600;margin-bottom:4px">Total tax</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600">{{ totalTax }}</div>
+          </div>
+        </div>
+        <div style="margin:22px 0 10px">
+          <label style="font-size:11.5px;font-weight:700;color:#8A90A2;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:10px">Filing OTP</label>
+          <input value="{{ verifyOtp }}" onChange="{{ onVerifyOtpInput }}" maxlength="6" inputmode="numeric" placeholder="· · · · · ·" style="display:block;width:100%;font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;letter-spacing:16px;text-align:center;color:#1A1D29;background:#FBFBFD;border:1.5px solid #E0E2EA;border-radius:12px;padding:15px;outline:none" style-focus="border-color:#1F8A5B;box-shadow:0 0 0 3px rgba(31,138,91,.08)">
+        </div>
+        <button onClick="{{ onSubmitVerifyOtp }}" style="width:100%;margin-top:22px;border:none;cursor:pointer;font-size:14.5px;font-weight:700;color:#fff;background:#1F8A5B;border-radius:11px;padding:14px;box-shadow:0 2px 8px rgba(31,138,91,.3)">File GSTR-1 now</button>
+      </div>
+      </sc-if>
+
+      <!-- === FILED === -->
+      <sc-if value="{{ isFiled }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #C9E6D7;border-radius:16px;padding:48px 44px;max-width:520px;text-align:center">
+        <div style="width:64px;height:64px;border-radius:50%;background:#E7F4EE;display:flex;align-items:center;justify-content:center;margin:0 auto 24px">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14l7 7L23 7" stroke="#1F8A5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2 style="font-size:23px;font-weight:800;letter-spacing:-.4px;color:#1A1D29">GSTR-1 filed successfully</h2>
+        <p style="font-size:14px;color:#5A6072;font-weight:500;margin-top:10px;line-height:1.6">Your return for <span style="font-weight:700;color:#1A1D29">{{ periodLabel }}</span> has been submitted to the GST portal and acknowledged.</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:28px auto;padding:15px 20px;background:#F8FBF9;border:1.5px dashed #B0D9C4;border-radius:12px;max-width:360px">
+          <span style="font-size:11px;font-weight:700;color:#8A90A2;text-transform:uppercase;letter-spacing:.5px">ARN</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:#1A1D29;letter-spacing:.5px">AA0803260047821</span>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center">
+          <button style="border:1.5px solid #E0E2EA;background:#fff;cursor:pointer;font-size:13.5px;font-weight:700;color:#3A3F4F;border-radius:10px;padding:11px 20px">Download acknowledgement</button>
+          <button style="border:none;background:#6359E9;cursor:pointer;font-size:13.5px;font-weight:700;color:#fff;border-radius:10px;padding:11px 20px">View filed return</button>
+        </div>
+      </div>
+      </sc-if>
+
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    view: 'errors',
+    filter: 'unresolved',
+    expanded: { 9001: true, 9014: false, 9027: false },
+    edits: {},
+    fixed: {},
+    sessionOtp: '',
+    verifyOtp: ''
+  };
+
+  invoicesData() {
+    return [
+      {
+        vch_pk: 9001,
+        vch_no: 'INV-001',
+        vch_date: '12 Mar 2026',
+        party_name: 'XYZ Traders',
+        kind: 'invoice',
+        errs: [
+          {
+            err_id: 555,
+            error_code: 'ERR_GSTIN_INVALID',
+            err_msg: 'Party GSTIN is invalid',
+            fields: [
+              { display_name: 'Party GSTIN', key: 'gstin', current_value: '08ABC1234D1Z', was_empty: false }
+            ]
+          }
+        ]
+      },
+      {
+        vch_pk: 9014,
+        vch_no: 'INV-014',
+        vch_date: '18 Mar 2026',
+        party_name: 'Gupta Hardware',
+        kind: 'invoice',
+        errs: [
+          {
+            err_id: 556,
+            error_code: 'ERR_HSN_MISSING',
+            err_msg: 'HSN/SAC code is required for a taxable line item',
+            fields: [
+              { display_name: 'HSN / SAC code', key: 'hsn', current_value: '', was_empty: true }
+            ]
+          },
+          {
+            err_id: 557,
+            error_code: 'ERR_POS_MISMATCH',
+            err_msg: "Place of supply doesn't match customer state code",
+            fields: [
+              { display_name: 'Place of supply', key: 'pos', current_value: '09', was_empty: false }
+            ]
+          }
+        ]
+      },
+      {
+        vch_pk: 9027,
+        vch_no: 'CRN-007',
+        vch_date: '24 Mar 2026',
+        party_name: 'Mehta Distributors',
+        kind: 'credit',
+        errs: [
+          {
+            err_id: 558,
+            error_code: 'ERR_TAX_MISMATCH',
+            err_msg: 'CGST + SGST does not equal computed tax for the taxable value',
+            fields: [
+              { display_name: 'CGST amount', key: 'cgst_amt', current_value: '1240.00', was_empty: false },
+              { display_name: 'SGST amount', key: 'sgst_amt', current_value: '1180.00', was_empty: false }
+            ]
+          }
+        ]
+      }
+    ];
+  }
+
+  componentWillUnmount() { clearTimeout(this._procTimer); }
+
+  goProcessing() {
+    this.setState({ view: 'processing' });
+    clearTimeout(this._procTimer);
+    this._procTimer = setTimeout(() => {
+      if (this.state.view === 'processing') this.setState({ view: 'verify_otp' });
+    }, 2600);
+  }
+
+  setEdit(key, val) {
+    this.setState(s => ({ edits: { ...s.edits, [key]: val } }));
+  }
+
+  toggle(pk) {
+    this.setState(s => ({ expanded: { ...s.expanded, [pk]: !s.expanded[pk] } }));
+  }
+
+  markFixed(pk) {
+    this.setState(s => ({ fixed: { ...s.fixed, [pk]: !s.fixed[pk] } }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const view = s.view;
+    const allInvoices = this.invoicesData();
+    const totalCount = allInvoices.length;
+    const fixedCount = allInvoices.filter(i => !!s.fixed[i.vch_pk]).length;
+
+    const isErrors     = view === 'errors';
+    const isSessionOtp = view === 'session_otp';
+    const isProcessing = view === 'processing';
+    const isVerifyOtp  = view === 'verify_otp';
+    const isFiled      = view === 'filed';
+
+    // Status pill config
+    const statusMap = {
+      errors:      { label: 'Action required · Validation errors', bg: '#FCF4E6', border: '#F3E1BE', dot: '#D98324', fg: '#9A5B12', anim: 'none' },
+      session_otp: { label: 'Awaiting OTP · Portal session',       bg: '#FCF4E6', border: '#F3E1BE', dot: '#D98324', fg: '#9A5B12', anim: 'pulseDot 1.4s infinite' },
+      processing:  { label: 'Filing in progress',                  bg: '#EAE8FC', border: '#D8D4F7', dot: '#6359E9', fg: '#4A3FD4', anim: 'pulseDot 1.4s infinite' },
+      verify_otp:  { label: 'Awaiting OTP · Verify & file',        bg: '#FCF4E6', border: '#F3E1BE', dot: '#D98324', fg: '#9A5B12', anim: 'pulseDot 1.4s infinite' },
+      filed:       { label: 'Filed · Acknowledged',                bg: '#E7F4EE', border: '#C9E6D7', dot: '#1F8A5B', fg: '#157049', anim: 'none' }
+    };
+    const st = statusMap[view];
+
+    // Pipeline stepper
+    const stageOrder = ['ingest', 'validation', 'session', 'generate', 'reconcile', 'summary', 'file'];
+    const stageLabels = {
+      ingest: 'Data ingested', validation: 'Validation', session: 'Portal session',
+      generate: 'Generate JSON', reconcile: 'Reconcile', summary: 'Summary', file: 'Verify & file'
+    };
+    const currentStageKey = { errors: 'validation', session_otp: 'session', processing: 'reconcile', verify_otp: 'file', filed: null }[view];
+    const currentIdx = currentStageKey ? stageOrder.indexOf(currentStageKey) : stageOrder.length;
+    const isHaltStage = { errors: true, session_otp: true, verify_otp: true }[view] || false;
+
+    const stages = stageOrder.map((key, i) => {
+      let status;
+      if (i < currentIdx)      status = 'done';
+      else if (i === currentIdx) status = isHaltStage ? 'await' : 'active';
+      else                      status = 'pending';
+
+      const p = {
+        done:    { dotBg: '#1F8A5B', dotBorder: '#1F8A5B', tickColor: '#fff',     glyph: '✓', line: '#1F8A5B', labelColor: '#1A1D29', subColor: '#1F8A5B', sub: 'Completed' },
+        await:   { dotBg: '#FCF4E6', dotBorder: '#D98324', tickColor: '#D98324',  glyph: '!', line: '#EDEEF2', labelColor: '#1A1D29', subColor: '#D98324', sub: 'Awaiting you' },
+        active:  { dotBg: '#EAE8FC', dotBorder: '#6359E9', tickColor: '#6359E9',  glyph: '·', line: '#EDEEF2', labelColor: '#1A1D29', subColor: '#6359E9', sub: 'In progress' },
+        pending: { dotBg: '#fff',    dotBorder: '#E0E2EA', tickColor: '#C3C7D2',  glyph: '' + (i + 1), line: '#EDEEF2', labelColor: '#A7ACBA', subColor: '#C3C7D2', sub: 'Pending' }
+      }[status];
+
+      return {
+        label: stageLabels[key], glyph: p.glyph,
+        dotBg: p.dotBg, dotBorder: p.dotBorder, tickColor: p.tickColor,
+        lineColor: i === stageOrder.length - 1 ? 'transparent' : p.line,
+        labelColor: p.labelColor, subColor: p.subColor, sub: p.sub
+      };
+    });
+
+    // Invoice rows
+    const visibleInvoices = allInvoices.filter(inv =>
+      s.filter === 'all' ? true : !s.fixed[inv.vch_pk]
+    );
+
+    const invoiceRows = visibleInvoices.map(inv => {
+      const isFixedNow = !!s.fixed[inv.vch_pk];
+      const isExp      = !!s.expanded[inv.vch_pk];
+      const isCredit   = inv.kind === 'credit';
+      const errCount   = inv.errs.length;
+
+      return {
+        vch_pk:     inv.vch_pk,
+        vch_no:     inv.vch_no,
+        vch_date:   inv.vch_date,
+        party_name: inv.party_name,
+        isExpanded: isExp,
+
+        typeGlyph: isCredit ? 'CN' : 'B2B',
+        typeLabel: isCredit ? 'Credit note' : 'B2B invoice',
+        iconBg: isCredit ? '#FBEAEA' : '#EAE8FC',
+        iconFg: isCredit ? '#B23A3A' : '#6359E9',
+        tagBg:  isCredit ? '#FBEAEA' : '#EFF4FB',
+        tagFg:  isCredit ? '#B23A3A' : '#2A6FDB',
+
+        cardBorder:  isFixedNow ? '#B0D9C4' : '#E8EAF0',
+        statusText:  isFixedNow ? 'Fixed' : (errCount + ' error' + (errCount > 1 ? 's' : '')),
+        statusBg:    isFixedNow ? '#E7F4EE' : '#FBEAEA',
+        statusFg:    isFixedNow ? '#157049' : '#B23A3A',
+        statusDot:   isFixedNow ? '#1F8A5B' : '#D64545',
+
+        chevronRotate: isExp ? 'rotate(90deg)' : 'rotate(0deg)',
+
+        onToggle:    () => this.toggle(inv.vch_pk),
+        // stopPropagation prevents inner div clicks from reaching the header toggle
+        onBodyClick: (e) => { e.stopPropagation(); },
+        onMarkFixed: (e) => { e.stopPropagation(); this.markFixed(inv.vch_pk); },
+
+        fixBtnLabel: isFixedNow ? '✓ Marked as fixed' : 'Mark as fixed',
+        fixBtnBg:    isFixedNow ? '#E7F4EE' : '#6359E9',
+        fixBtnFg:    isFixedNow ? '#157049' : '#fff',
+
+        errs: inv.errs.map(err => ({
+          error_code: err.error_code,
+          err_msg:    err.err_msg,
+          fields: err.fields.map(f => {
+            const editKey = inv.vch_pk + '::' + f.key;
+            const val     = s.edits[editKey] !== undefined ? s.edits[editKey] : f.current_value;
+            const changed = s.edits[editKey] !== undefined && s.edits[editKey] !== f.current_value;
+            const wasEmpty = f.was_empty;
+            return {
+              display_name: f.display_name,
+              value:        val,
+              placeholder:  wasEmpty ? 'Enter value' : f.current_value,
+              onChange:     (e) => this.setEdit(editKey, e.target.value),
+              inputBorder:  changed ? '#1F8A5B' : (wasEmpty ? '#E0E2EA' : '#E7B8B8'),
+              hintText:     changed ? '✓ Edited' : (wasEmpty ? 'Required · empty' : 'Invalid value'),
+              hintColor:    changed ? '#1F8A5B' : (wasEmpty ? '#A7ACBA' : '#B23A3A')
+            };
+          })
+        }))
+      };
+    });
+
+    const remainingUnfixed = allInvoices.filter(i => !s.fixed[i.vch_pk]).length;
+    const fixedPct   = totalCount ? Math.round((fixedCount / totalCount) * 100) + '%' : '0%';
+    const allFixed   = fixedCount === totalCount;
+
+    return {
+      companyName:    'Sharma Textiles Pvt Ltd',
+      companyInitials:'ST',
+      gstin:          '08ADHFS2683M1ZF',
+      periodLabel:    'March 2026',
+      totalVchs:      248,
+      validVchs:      245,
+      invalidVchs:    totalCount,
+      taxableValue:   '₹48,20,640',
+      totalTax:       '₹8,67,715',
+
+      statusLabel:  st.label, statusBg: st.bg, statusBorder: st.border,
+      statusDot:    st.dot,   statusFg: st.fg, statusAnim:   st.anim,
+
+      stages,
+
+      isErrors, isSessionOtp, isProcessing, isVerifyOtp, isFiled,
+
+      remainingMsg: remainingUnfixed > 0
+        ? remainingUnfixed + ' invoice' + (remainingUnfixed > 1 ? 's have' : ' has') + ' validation errors that must be resolved.'
+        : 'All errors resolved. You can re-validate and continue.',
+
+      invoiceRows,
+      fixedCount,
+      fixedPct,
+
+      filterUnresolvedBg:     s.filter === 'unresolved' ? '#fff' : 'transparent',
+      filterUnresolvedFg:     s.filter === 'unresolved' ? '#1A1D29' : '#8A90A2',
+      filterUnresolvedShadow: s.filter === 'unresolved' ? '0 1px 3px rgba(0,0,0,.08)' : 'none',
+      filterAllBg:            s.filter === 'all' ? '#fff' : 'transparent',
+      filterAllFg:            s.filter === 'all' ? '#1A1D29' : '#8A90A2',
+      filterAllShadow:        s.filter === 'all' ? '0 1px 3px rgba(0,0,0,.08)' : 'none',
+      onFilterUnresolved: () => this.setState({ filter: 'unresolved' }),
+      onFilterAll:        () => this.setState({ filter: 'all' }),
+
+      revalidateBg: allFixed ? '#6359E9' : '#5046D4',
+      onRevalidate: () => this.setState({ view: 'session_otp' }),
+
+      sessionOtp: s.sessionOtp,
+      onSessionOtpInput: (e) => this.setState({ sessionOtp: e.target.value.replace(/[^0-9]/g, '') }),
+      onSubmitSessionOtp: () => this.goProcessing(),
+
+      verifyOtp: s.verifyOtp,
+      onVerifyOtpInput: (e) => this.setState({ verifyOtp: e.target.value.replace(/[^0-9]/g, '') }),
+      onSubmitVerifyOtp: () => this.setState({ view: 'filed' })
+    };
+  }
+}
+</script>
+</body>
+</html>
